@@ -3,29 +3,34 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Test Card – Door Depot Fasteners Catalog</title>
+<title>ELCO Flange 5/16" Crete-Flex – Door Depot Fasteners Catalog</title>
 <style>
   :root {
-    --bg1: #070a14; --bg2: #0f1530;
-    --glass: rgba(255,255,255,0.06);
-    --border: rgba(140,170,255,0.25);
-    --glow: rgba(110,150,255,0.35);
-    --text: #e8ecff; --muted: #a3abd0;
-    --accent: #6ea0ff;
+    --bg1: #0A0A0A; --bg2: #121212;
+    --glass: rgba(255,255,255,0.045);
+    --border: rgba(212,175,55,0.55);
+    --glow: rgba(212,175,55,0.28);
+    --text: #F5F1E6; --muted: #BDB8AC;
+    --accent: #D4AF37;
+    --red: #B11226;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(1200px 600px at 10% -10%, #1a2458 0%, transparent 60%),
-                radial-gradient(900px 500px at 100% 0%, #142a4a 0%, transparent 55%),
-                linear-gradient(160deg, var(--bg1), var(--bg2));
+    background: radial-gradient(1100px 600px at 50% -10%, #161616 0%, transparent 65%),
+                linear-gradient(180deg, var(--bg2), var(--bg1));
     background-attachment: fixed;
   }
   header { text-align: center; padding: 2.5rem 1rem 1rem; }
   header h1 {
     margin: 0; font-size: clamp(1.5rem, 4vw, 2.4rem); letter-spacing: .02em;
+    color: var(--accent);
     text-shadow: 0 0 18px var(--glow);
+  }
+  header h1::after {
+    content: ""; display: block; width: 72px; height: 2px; margin: .7rem auto 0;
+    background: var(--red); border-radius: 2px;
   }
   .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding: 1rem; }
   .filters button {
@@ -33,12 +38,12 @@
     padding: .6rem 1.1rem; border-radius: 999px;
     background: var(--glass); border: 1px solid var(--border);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 0 10px rgba(110,150,255,0.08);
+    box-shadow: none;
     transition: box-shadow .2s, border-color .2s, background .2s;
   }
   .filters button:hover { border-color: var(--accent); box-shadow: 0 0 14px var(--glow); }
   .filters button.active {
-    background: rgba(110,160,255,0.22); border-color: var(--accent);
+    background: rgba(212,175,55,0.16); border-color: var(--accent); color: var(--accent);
     box-shadow: 0 0 18px var(--glow);
   }
   main {
@@ -47,10 +52,11 @@
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
   .card {
+    position: relative;
     border-radius: 18px; overflow: hidden;
     background: var(--glass); border: 1px solid var(--border);
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 0 20px rgba(110,150,255,0.15), inset 0 0 0 1px rgba(255,255,255,0.03);
+    box-shadow: 0 0 18px rgba(212,175,55,0.14), inset 0 0 0 1px rgba(255,255,255,0.03);
     transition: transform .2s, box-shadow .2s;
   }
   .card:hover { transform: translateY(-3px); box-shadow: 0 0 28px var(--glow); }
@@ -62,42 +68,59 @@
   }
   .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card-body { padding: 1rem 1.1rem 1.2rem; }
-  .card h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  .card h2 { margin: 0 0 .5rem; font-size: 1.1rem; color: var(--text); }
+  .install-icon {
+    display: inline-flex; align-items: center; width: 20px; height: 20px;
+    margin-right: .35rem; color: var(--accent); flex: none;
+  }
+  .install-icon svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor;
+    stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .card p { margin: 0 0 .8rem; color: var(--muted); line-height: 1.45; font-size: .95rem; }
   .where { font-size: .9rem; }
   .where span { color: var(--accent); font-weight: 600; }
-  .category { display: inline-block; margin-top: .8rem; font-size: .75rem; color: var(--muted);
+  .category { display: inline-flex; align-items: center; margin-top: .8rem; font-size: .75rem; color: var(--muted);
     padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--border); }
 
-  /* Test page only */
-  .test-wrap { max-width: 560px; margin: 0 auto; padding: 1.25rem; }
-  .test-wrap .photo { aspect-ratio: auto; background: #fff; }
-  .test-wrap .photo img { height: auto; object-fit: contain; }
-  .price { font-size: .95rem; margin-top: .6rem; }
-  .price span { color: var(--accent); font-weight: 600; }
-  .back { display: block; text-align: center; padding: 0 .5rem 2rem; }
-  .back a { color: var(--accent); }
-  .note { text-align: center; color: var(--muted); font-size: .9rem; margin: 0; }
+  /* Test card only */
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem; }
+  .test-card { width: 100%; max-width: 460px; text-align: center; }
+  .test-card .photo { aspect-ratio: auto; background: transparent; border-bottom: none; padding: 1.6rem 1.2rem .6rem; }
+  .test-card .photo img { width: 100%; height: auto; object-fit: contain; }
+  .test-card h2 { margin: .2rem 0 1rem; font-size: 1.25rem; }
+  .test-card h2::after { content: ""; display: block; width: 40px; height: 2px; margin: .55rem auto 0; background: var(--red); border-radius: 2px; }
+  .sizes { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .chip {
+    font-size: .8rem; padding: .35rem .7rem; border-radius: 999px; color: var(--text);
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(212,175,55,0.7);
+    box-shadow: none;
+  }
+  .swatches { display: flex; justify-content: center; gap: 1.1rem; margin-top: 1.3rem; }
+  .swatch { display: flex; flex-direction: column; align-items: center; gap: .35rem; font-size: .72rem; color: var(--muted); }
+  .dot { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.45);
+    box-shadow: 0 0 8px rgba(255,255,255,0.12); }
+  .pill-row { margin: -.4rem 0 1rem; }
+  .pill-row .category { margin-top: 0; }
 </style>
 </head>
 <body>
-  <header>
-    <h1>Door Depot Fasteners Catalog</h1>
-    <p class="note">Test card (temporary)</p>
-  </header>
-
-  <div class="test-wrap">
-    <article class="card">
-      <div class="photo"><img src="images/maxiset-tapcon.jpg" alt="Maxiset Tapcon by ITW Buildex catalog photo" /></div>
-      <div class="card-body">
-        <h2>Product name (placeholder)</h2>
-        <p>Short description (placeholder)</p>
-        <div class="price"><span>Price:</span> $0.00 (placeholder)</div>
-        <div class="category">Category: Other (placeholder)</div>
+  <article class="card test-card">
+    <div class="photo"><img src="images/elco-crete-flex.png" alt="ELCO Flange 5/16&quot; Crete-Flex" /></div>
+    <div class="card-body">
+      <h2>ELCO Flange 5/16&quot; Crete-Flex</h2>
+      <div class="pill-row"><div class="category"><span class="install-icon" title="Shutter" aria-label="Shutter" role="img"><svg viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="19" rx="1"/><path d="M7.5 6.5h9M7.5 9.5h9M7.5 12.5h9M7.5 15.5h9M7.5 18.5h9"/></svg></span>Window &amp; Shutter Hardware</div></div>
+      <div class="sizes">
+        <span class="chip">1/4&quot; x 1-3/4&quot;</span>
+        <span class="chip">1/4&quot; x 2-1/4&quot;</span>
+        <span class="chip">1/4&quot; x 2-3/4&quot;</span>
+        <span class="chip">1/4&quot; x 3-1/4&quot;</span>
       </div>
-    </article>
-  </div>
-
-  <p class="back"><a href="index.html">&larr; Back to catalog</a></p>
+      <div class="swatches">
+        <div class="swatch" title="Ivory"><span class="dot" style="background:#F2EBD9"></span>Ivory</div>
+        <div class="swatch" title="Beige"><span class="dot" style="background:#D8C3A0"></span>Beige</div>
+        <div class="swatch" title="Bronze"><span class="dot" style="background:#6B4A2E"></span>Bronze</div>
+        <div class="swatch" title="White"><span class="dot" style="background:#FFFFFF"></span>White</div>
+      </div>
+    </div>
+  </article>
 </body>
 </html>
