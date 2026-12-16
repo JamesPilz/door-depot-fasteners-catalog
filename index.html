@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Door Depot Fasteners Catalog</title>
+<style>
+  :root {
+    --bg1: #070a14; --bg2: #0f1530;
+    --glass: rgba(255,255,255,0.06);
+    --border: rgba(140,170,255,0.25);
+    --glow: rgba(110,150,255,0.35);
+    --text: #e8ecff; --muted: #a3abd0;
+    --accent: #6ea0ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 10% -10%, #1a2458 0%, transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, #142a4a 0%, transparent 55%),
+                linear-gradient(160deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+  }
+  header { text-align: center; padding: 2.5rem 1rem 1rem; }
+  header h1 {
+    margin: 0; font-size: clamp(1.5rem, 4vw, 2.4rem); letter-spacing: .02em;
+    text-shadow: 0 0 18px var(--glow);
+  }
+  .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding: 1rem; }
+  .filters button {
+    cursor: pointer; color: var(--text); font-size: .95rem;
+    padding: .6rem 1.1rem; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 0 10px rgba(110,150,255,0.08);
+    transition: box-shadow .2s, border-color .2s, background .2s;
+  }
+  .filters button:hover { border-color: var(--accent); box-shadow: 0 0 14px var(--glow); }
+  .filters button.active {
+    background: rgba(110,160,255,0.22); border-color: var(--accent);
+    box-shadow: 0 0 18px var(--glow);
+  }
+  main {
+    display: grid; gap: 1.25rem; padding: 1.25rem;
+    max-width: 1200px; margin: 0 auto 3rem;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  .card {
+    border-radius: 18px; overflow: hidden;
+    background: var(--glass); border: 1px solid var(--border);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 0 20px rgba(110,150,255,0.15), inset 0 0 0 1px rgba(255,255,255,0.03);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 0 28px var(--glow); }
+  .photo {
+    aspect-ratio: 4 / 3; display: grid; place-items: center;
+    color: var(--muted); font-size: .9rem;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid var(--border);
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-body { padding: 1rem 1.1rem 1.2rem; }
+  .card h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  .card p { margin: 0 0 .8rem; color: var(--muted); line-height: 1.45; font-size: .95rem; }
+  .where { font-size: .9rem; }
+  .where span { color: var(--accent); font-weight: 600; }
+  .category { display: inline-block; margin-top: .8rem; font-size: .75rem; color: var(--muted);
+    padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Door Depot Fasteners Catalog</h1>
+  </header>
+
+  <nav class="filters" aria-label="Filter by category">
+    <button data-filter="All" class="active">All</button>
+    <button data-filter="Door Hardware">Door Hardware</button>
+    <button data-filter="Window &amp; Shutter Hardware">Window &amp; Shutter Hardware</button>
+    <button data-filter="Other">Other</button>
+  </nav>
+
+  <main id="grid"></main>
+
+<script>
+  // Edit this list to add fasteners.
+  // category must be one of: "Door Hardware", "Window & Shutter Hardware", "Other"
+  // photo: optional image path/URL; leave "" for the placeholder.
+  const fasteners = [
+    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Door Hardware", photo: "" },
+    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Door Hardware", photo: "" },
+    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Window & Shutter Hardware", photo: "" },
+    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Window & Shutter Hardware", photo: "" },
+    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Other", photo: "" },
+    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Other", photo: "" }
+  ];
+
+  const grid = document.getElementById("grid");
+  const buttons = document.querySelectorAll(".filters button");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function render(filter) {
+    const items = filter === "All" ? fasteners : fasteners.filter(f => f.category === filter);
+    grid.innerHTML = items.map(f => `
+      <article class="card">
+        <div class="photo">${f.photo ? `<img src="${esc(f.photo)}" alt="${esc(f.name)}">` : "Photo placeholder"}</div>
+        <div class="card-body">
+          <h2>${esc(f.name)}</h2>
+          <p>${esc(f.description)}</p>
+          <div class="where"><span>Where used:</span> ${esc(f.whereUsed)}</div>
+          <div class="category">${esc(f.category)}</div>
+        </div>
+      </article>`).join("");
+  }
+
+  buttons.forEach(btn => btn.addEventListener("click", () => {
+    buttons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render(btn.dataset.filter);
+  }));
+
+  render("All");
+</script>
+</body>
+</html>
