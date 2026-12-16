@@ -156,7 +156,7 @@
 
   /* First card: ELCO Flange 5/16" Crete-Flex (same content as test-card.html, in the grid layout) */
   .product-card { text-align: center; display: flex; flex-direction: column; }
-  .product-card .photo { aspect-ratio: auto; background: transparent; border-bottom: none; padding: 1.4rem 1.1rem .4rem; }
+  .product-card .photo { aspect-ratio: auto; background: transparent; border-bottom: none; padding: 26px 1.1rem 14px; /* photo breathing room: 26px above; 14px + 16px card-body top = 30px below */ }
   .product-card .photo img { width: 100%; height: auto; object-fit: contain; }
   .product-card .card-body { display: flex; flex-direction: column; align-items: center; flex: 1; }
   .product-card h2 { margin: .2rem 0 .9rem; font-size: 1.15rem; }
@@ -168,6 +168,9 @@
     font-size: .78rem; padding: .32rem .6rem; border-radius: 999px; color: var(--text);
     background: rgba(255,255,255,0.05); border: 1px solid rgba(177,18,38,0.8);
   }
+  /* Standard size list: plain vertical lines, one size per line, centered (replaces size pills) */
+  .sizes.size-list { display: block; margin: 0; padding: 0; list-style: none; text-align: center; }
+  .size-list li { color: #F5F1E6; font-size: 15px; line-height: 1.7; }
   .swatches { display: flex; flex-wrap: nowrap; justify-content: center; gap: 20px; margin-top: 1.1rem; }
   @media (max-width: 480px) { .swatches { gap: 14px; } }
   .swatch { display: flex; flex-direction: column; align-items: center; gap: .35rem; font-size: .72rem; color: var(--muted);
@@ -246,7 +249,7 @@
       colors: [
         { name: "Ivory", hex: "#F2EBD9" },
         { name: "Beige", hex: "#D8C3A0" },
-        { name: "Dark Gray", hex: "#3a3a3a" },
+        { name: "Bronze", hex: "#3a3a3a" },
         { name: "White", hex: "#FFFFFF" }
       ]
     }
@@ -282,7 +285,7 @@
         <div class="card-body">
           <h2>${esc(f.name)}</h2>
           <div class="pill-row"><div class="category">${installIcon(f.install)}${esc(f.category)}</div></div>
-          <div class="sizes">${f.sizes.map(z => `<span class="chip">${esc(z)}</span>`).join("")}</div>
+          <ul class="sizes size-list">${f.sizes.map(z => `<li>${esc(z)}</li>`).join("")}</ul>
           <div class="swatches">${f.colors.map(c => `<div class="swatch" title="${esc(c.name)}"><span class="dot" style="background:${esc(c.hex)}"></span>${esc(c.name)}</div>`).join("")}</div>
         </div>
       </article>`;
