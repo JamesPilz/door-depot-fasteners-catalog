@@ -90,7 +90,7 @@
   }
   .card {
     position: relative;
-    border-radius: 18px; overflow: hidden;
+    border-radius: 18px; overflow: visible; /* border-bloom extends outside the edge */
     background: rgba(15,15,15,.45); border: 1px solid rgba(177,18,38,0.75);
     backdrop-filter: blur(14px) saturate(120%); -webkit-backdrop-filter: blur(14px) saturate(120%);
     box-shadow: 0 0 18px rgba(177,18,38,0.35), inset 0 0 0 1px rgba(255,255,255,0.03);
@@ -180,6 +180,42 @@
   .slot:hover { transform: none; box-shadow: 0 0 12px rgba(177,18,38,0.18), inset 0 0 0 1px rgba(255,255,255,0.02); }
   .slot::before { content: ""; position: absolute; inset: 12px; border: 1px dashed rgba(245,241,230,0.12); border-radius: 12px; pointer-events: none; }
   .slot::after { content: "+"; font-size: 1.8rem; font-weight: 300; line-height: 1; color: rgba(245,241,230,0.16); }
+
+  /* Clockwise traveling glow around each glass card's red border.
+     .border-glow draws a 1.5px ring; .border-bloom is a blurred copy behind the card for a soft outer bloom. */
+  @property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .border-glow, .border-bloom {
+    position: absolute; border-radius: inherit; pointer-events: none; padding: 1.5px;
+    background: conic-gradient(from var(--angle),
+      rgba(229,72,77,0) 0deg, rgba(229,72,77,0) 250deg,
+      rgba(229,72,77,.25) 300deg, rgba(229,72,77,.6) 340deg, rgba(255,90,95,.7) 356deg,
+      rgba(229,72,77,0) 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: border-travel 5s linear infinite;
+  }
+  .border-glow { inset: -1px; z-index: 3; }          /* sits on the 1px red border, above content but transparent inside */
+  .border-bloom { inset: -3px; z-index: -1; filter: blur(8px); opacity: .35; } /* behind the card, outside its edge */
+  @keyframes border-travel { to { --angle: 360deg; } }
+  /* Fallback without @property: rotate an oversized conic layer inside a clipped ring wrapper */
+  @supports not (background: conic-gradient(from var(--angle), red, blue)) {
+    .border-glow, .border-bloom { background: none; overflow: hidden; animation: none; }
+    .border-glow::before, .border-bloom::before {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 200%; aspect-ratio: 1; translate: -50% -50%;
+      background: conic-gradient(from 0deg,
+        rgba(229,72,77,0) 0deg, rgba(229,72,77,0) 250deg,
+        rgba(229,72,77,.25) 300deg, rgba(229,72,77,.6) 340deg, rgba(255,90,95,.7) 356deg,
+        rgba(229,72,77,0) 360deg);
+      animation: border-rotate 5s linear infinite;
+    }
+    @keyframes border-rotate { to { transform: rotate(360deg); } }
+  }
+  .card > .photo, .card > .card-body { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .border-glow, .border-bloom { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -241,6 +277,7 @@
   function productCard(f) {
     return `
       <article class="card product-card" data-category="${esc(f.category)}">
+        <span class="border-bloom" aria-hidden="true"></span><span class="border-glow" aria-hidden="true"></span>
         <div class="photo"><img src="${esc(f.photo)}" alt="${esc(f.name)}" /></div>
         <div class="card-body">
           <h2>${esc(f.name)}</h2>
@@ -255,7 +292,7 @@
     const items = filter === "All" ? fasteners : fasteners.filter(f => f.category === filter);
     let html = items.map(productCard).join("");
     if (filter === "All") {
-      html += Array.from({ length: blankSlots }, () => '<div class="card slot" aria-hidden="true"></div>').join("");
+      html += Array.from({ length: blankSlots }, () => '<div class="card slot" aria-hidden="true"><span class="border-bloom" aria-hidden="true"></span><span class="border-glow" aria-hidden="true"></span></div>').join("");
     }
     grid.innerHTML = html;
   }
