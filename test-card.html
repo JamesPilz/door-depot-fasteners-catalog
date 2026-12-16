@@ -8,24 +8,61 @@
   :root {
     --bg1: #0A0A0A; --bg2: #121212;
     --glass: rgba(255,255,255,0.045);
-    --border: rgba(212,175,55,0.55);
-    --glow: rgba(212,175,55,0.28);
+    --border: rgba(177,18,38,0.7);
+    --glow: rgba(177,18,38,0.35);
     --text: #F5F1E6; --muted: #BDB8AC;
-    --accent: #D4AF37;
+    --accent: #B11226;       /* borders, strokes, glows */
+    --accent-text: #E5484D;  /* red text on dark glass */
     --red: #B11226;
+    /* Swap the page background here (path is relative to the site root):
+         Concept 1 Classic:      url("images/bg-concept1.jpg")  --bg-overlay: .62; --bg-overlay-2: .74;
+         Concept 2 Abstract red: url("images/bg-concept2.jpg")  --bg-overlay: .42; --bg-overlay-2: .58;
+         Concept 3 Window rain:  url("images/bg-concept3.jpg")  --bg-overlay: .40; --bg-overlay-2: .55;
+       Default: Concept 2. */
+    --bg-image: url("images/bg-concept2.jpg");
+    --bg-overlay: .42;
+    --bg-overlay-2: .58;
   }
   * { box-sizing: border-box; }
+  html { background: var(--bg1); }
   body {
     margin: 0; min-height: 100vh; color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(1100px 600px at 50% -10%, #161616 0%, transparent 65%),
+    background: transparent;
+  }
+  /* Fixed background layer (works on iOS Safari, unlike background-attachment: fixed) */
+  body::before {
+    content: ""; position: fixed; inset: -6%; z-index: -2;
+    background-color: var(--bg1);
+    background-image: var(--bg-image),
+                radial-gradient(1100px 600px at 50% -10%, #161616 0%, transparent 65%),
                 linear-gradient(180deg, var(--bg2), var(--bg1));
-    background-attachment: fixed;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    animation: bg-drift 60s ease-in-out infinite alternate;
+  }
+  /* Dark overlay to keep the background moody, with a faint cool/red tint */
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,var(--bg-overlay)), rgba(0,0,0,var(--bg-overlay-2))),
+                linear-gradient(135deg, rgba(30,50,90,.08), rgba(177,18,38,.06));
+  }
+  @keyframes bg-drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::before { animation: none; }
   }
   header { text-align: center; padding: 2.5rem 1rem 1rem; }
+  header .logo {
+    display: block; width: clamp(170px, 24vw, 240px); height: auto; margin: 0 auto 1rem;
+    border-radius: 14px; box-shadow: 0 0 22px rgba(177,18,38,0.35);
+  }
   header h1 {
     margin: 0; font-size: clamp(1.5rem, 4vw, 2.4rem); letter-spacing: .02em;
-    color: var(--accent);
+    color: var(--text);
     text-shadow: 0 0 18px var(--glow);
   }
   header h1::after {
@@ -43,7 +80,7 @@
   }
   .filters button:hover { border-color: var(--accent); box-shadow: 0 0 14px var(--glow); }
   .filters button.active {
-    background: rgba(212,175,55,0.16); border-color: var(--accent); color: var(--accent);
+    background: rgba(177,18,38,0.18); border-color: var(--accent); color: var(--accent-text);
     box-shadow: 0 0 18px var(--glow);
   }
   main {
@@ -54,12 +91,12 @@
   .card {
     position: relative;
     border-radius: 18px; overflow: hidden;
-    background: var(--glass); border: 1px solid var(--border);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 0 18px rgba(212,175,55,0.14), inset 0 0 0 1px rgba(255,255,255,0.03);
+    background: rgba(15,15,15,.45); border: 1px solid rgba(177,18,38,0.75);
+    backdrop-filter: blur(14px) saturate(120%); -webkit-backdrop-filter: blur(14px) saturate(120%);
+    box-shadow: 0 0 18px rgba(177,18,38,0.35), inset 0 0 0 1px rgba(255,255,255,0.03);
     transition: transform .2s, box-shadow .2s;
   }
-  .card:hover { transform: translateY(-3px); box-shadow: 0 0 28px var(--glow); }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 0 28px rgba(177,18,38,0.55); }
   .photo {
     aspect-ratio: 4 / 3; display: grid; place-items: center;
     color: var(--muted); font-size: .9rem;
@@ -67,7 +104,7 @@
     border-bottom: 1px solid var(--border);
   }
   .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .card-body { padding: 1rem 1.1rem 1.2rem; }
+  .card-body { padding: 1rem 1.1rem 1.2rem; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
   .card h2 { margin: 0 0 .5rem; font-size: 1.1rem; color: var(--text); }
   .install-icon {
     display: inline-flex; align-items: center; width: 20px; height: 20px;
@@ -77,13 +114,14 @@
     stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .card p { margin: 0 0 .8rem; color: var(--muted); line-height: 1.45; font-size: .95rem; }
   .where { font-size: .9rem; }
-  .where span { color: var(--accent); font-weight: 600; }
+  .where span { color: var(--accent-text); font-weight: 600; }
   .category { display: inline-flex; align-items: center; margin-top: .8rem; font-size: .75rem; color: var(--muted);
     padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--border); }
 
   /* Test card only */
-  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem; }
-  .test-card { width: 100%; max-width: 460px; text-align: center; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 0 1.5rem 1.5rem; }
+  body header { width: 100%; }
+  .test-card { width: 100%; max-width: 460px; text-align: center; margin-top: 1.25rem; }
   .test-card .photo { aspect-ratio: auto; background: transparent; border-bottom: none; padding: 1.6rem 1.2rem .6rem; }
   .test-card .photo img { width: 100%; height: auto; object-fit: contain; }
   .test-card h2 { margin: .2rem 0 1rem; font-size: 1.25rem; }
@@ -91,7 +129,7 @@
   .sizes { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
   .chip {
     font-size: .8rem; padding: .35rem .7rem; border-radius: 999px; color: var(--text);
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(212,175,55,0.7);
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(177,18,38,0.8);
     box-shadow: none;
   }
   .swatches { display: flex; justify-content: center; gap: 1.1rem; margin-top: 1.3rem; }
@@ -100,9 +138,51 @@
     box-shadow: 0 0 8px rgba(255,255,255,0.12); }
   .pill-row { margin: -.4rem 0 1rem; }
   .pill-row .category { margin-top: 0; }
+
+  /* Vein glow: a fixed layer aligned exactly like the background layer (same inset, cover, center),
+     masked to the red lightning veins. Two soft light blobs drift inside it, so light appears
+     to travel along the veins only. Sits above the dark overlay and below the content. */
+  .vein-glow {
+    position: fixed; inset: -6%; z-index: -1; pointer-events: none; overflow: hidden;
+    opacity: .8; mix-blend-mode: screen;
+    -webkit-mask-image: url("images/veins-mask.png"); mask-image: url("images/veins-mask.png");
+    -webkit-mask-size: cover; mask-size: cover;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    animation: bg-drift 60s ease-in-out infinite alternate; /* follows the background drift so it stays aligned */
+  }
+  .vein-glow .blob { position: absolute; border-radius: 50%; will-change: transform; }
+  .vein-glow .b1 {
+    left: -20%; top: -30%; width: 75%; height: 120%;
+    background: radial-gradient(closest-side, rgba(255,59,59,.95), rgba(220,30,45,.55) 45%, rgba(177,18,38,0) 100%);
+    animation: vein-drift-1 24s ease-in-out infinite alternate;
+  }
+  .vein-glow .b2 {
+    left: 45%; top: -20%; width: 65%; height: 110%;
+    background: radial-gradient(closest-side, rgba(255,80,60,.85), rgba(177,18,38,.5) 45%, rgba(177,18,38,0) 100%);
+    animation: vein-drift-2 30s ease-in-out infinite alternate;
+  }
+  @keyframes vein-drift-1 {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(90%, 15%, 0); }
+  }
+  @keyframes vein-drift-2 {
+    from { transform: translate3d(0, 10%, 0); }
+    to   { transform: translate3d(-100%, -5%, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vein-glow { animation: none; display: none; }
+    .vein-glow .blob { animation: none; }
+  }
 </style>
 </head>
 <body>
+  <div class="vein-glow" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span></div>
+  <header>
+    <img class="logo" src="images/door-depot-logo.jpg" alt="Door Depot" />
+    <h1>Fasteners Catalog</h1>
+  </header>
+
   <article class="card test-card">
     <div class="photo"><img src="images/elco-crete-flex.png" alt="ELCO Flange 5/16&quot; Crete-Flex" /></div>
     <div class="card-body">

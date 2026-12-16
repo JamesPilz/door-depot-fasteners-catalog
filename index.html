@@ -6,26 +6,68 @@
 <title>Door Depot Fasteners Catalog</title>
 <style>
   :root {
-    --bg1: #070a14; --bg2: #0f1530;
-    --glass: rgba(255,255,255,0.06);
-    --border: rgba(140,170,255,0.25);
-    --glow: rgba(110,150,255,0.35);
-    --text: #e8ecff; --muted: #a3abd0;
-    --accent: #6ea0ff;
+    --bg1: #0A0A0A; --bg2: #121212;
+    --glass: rgba(255,255,255,0.045);
+    --border: rgba(177,18,38,0.7);
+    --glow: rgba(177,18,38,0.35);
+    --text: #F5F1E6; --muted: #BDB8AC;
+    --accent: #B11226;       /* borders, strokes, glows */
+    --accent-text: #E5484D;  /* red text on dark glass */
+    --red: #B11226;
+    /* Swap the page background here (path is relative to the site root):
+         Concept 1 Classic:      url("images/bg-concept1.jpg")  --bg-overlay: .62; --bg-overlay-2: .74;
+         Concept 2 Abstract red: url("images/bg-concept2.jpg")  --bg-overlay: .42; --bg-overlay-2: .58;
+         Concept 3 Window rain:  url("images/bg-concept3.jpg")  --bg-overlay: .40; --bg-overlay-2: .55;
+       Default: Concept 2. */
+    --bg-image: url("images/bg-concept2.jpg");
+    --bg-overlay: .42;
+    --bg-overlay-2: .58;
   }
   * { box-sizing: border-box; }
+  html { background: var(--bg1); }
   body {
     margin: 0; min-height: 100vh; color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(1200px 600px at 10% -10%, #1a2458 0%, transparent 60%),
-                radial-gradient(900px 500px at 100% 0%, #142a4a 0%, transparent 55%),
-                linear-gradient(160deg, var(--bg1), var(--bg2));
-    background-attachment: fixed;
+    background: transparent;
+  }
+  /* Fixed background layer (works on iOS Safari, unlike background-attachment: fixed) */
+  body::before {
+    content: ""; position: fixed; inset: -6%; z-index: -2;
+    background-color: var(--bg1);
+    background-image: var(--bg-image),
+                radial-gradient(1100px 600px at 50% -10%, #161616 0%, transparent 65%),
+                linear-gradient(180deg, var(--bg2), var(--bg1));
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    animation: bg-drift 60s ease-in-out infinite alternate;
+  }
+  /* Dark overlay to keep the background moody, with a faint cool/red tint */
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,var(--bg-overlay)), rgba(0,0,0,var(--bg-overlay-2))),
+                linear-gradient(135deg, rgba(30,50,90,.08), rgba(177,18,38,.06));
+  }
+  @keyframes bg-drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::before { animation: none; }
   }
   header { text-align: center; padding: 2.5rem 1rem 1rem; }
+  header .logo {
+    display: block; width: clamp(170px, 24vw, 240px); height: auto; margin: 0 auto 1rem;
+    border-radius: 14px; box-shadow: 0 0 22px rgba(177,18,38,0.35);
+  }
   header h1 {
     margin: 0; font-size: clamp(1.5rem, 4vw, 2.4rem); letter-spacing: .02em;
+    color: var(--text);
     text-shadow: 0 0 18px var(--glow);
+  }
+  header h1::after {
+    content: ""; display: block; width: 72px; height: 2px; margin: .7rem auto 0;
+    background: var(--red); border-radius: 2px;
   }
   .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding: 1rem; }
   .filters button {
@@ -33,12 +75,12 @@
     padding: .6rem 1.1rem; border-radius: 999px;
     background: var(--glass); border: 1px solid var(--border);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 0 10px rgba(110,150,255,0.08);
+    box-shadow: none;
     transition: box-shadow .2s, border-color .2s, background .2s;
   }
   .filters button:hover { border-color: var(--accent); box-shadow: 0 0 14px var(--glow); }
   .filters button.active {
-    background: rgba(110,160,255,0.22); border-color: var(--accent);
+    background: rgba(177,18,38,0.18); border-color: var(--accent); color: var(--accent-text);
     box-shadow: 0 0 18px var(--glow);
   }
   main {
@@ -47,13 +89,14 @@
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
   .card {
+    position: relative;
     border-radius: 18px; overflow: hidden;
-    background: var(--glass); border: 1px solid var(--border);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 0 20px rgba(110,150,255,0.15), inset 0 0 0 1px rgba(255,255,255,0.03);
+    background: rgba(15,15,15,.45); border: 1px solid rgba(177,18,38,0.75);
+    backdrop-filter: blur(14px) saturate(120%); -webkit-backdrop-filter: blur(14px) saturate(120%);
+    box-shadow: 0 0 18px rgba(177,18,38,0.35), inset 0 0 0 1px rgba(255,255,255,0.03);
     transition: transform .2s, box-shadow .2s;
   }
-  .card:hover { transform: translateY(-3px); box-shadow: 0 0 28px var(--glow); }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 0 28px rgba(177,18,38,0.55); }
   .photo {
     aspect-ratio: 4 / 3; display: grid; place-items: center;
     color: var(--muted); font-size: .9rem;
@@ -61,18 +104,87 @@
     border-bottom: 1px solid var(--border);
   }
   .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .card-body { padding: 1rem 1.1rem 1.2rem; }
-  .card h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  .card-body { padding: 1rem 1.1rem 1.2rem; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
+  .card h2 { margin: 0 0 .5rem; font-size: 1.1rem; color: var(--text); }
+  .install-icon {
+    display: inline-flex; align-items: center; width: 20px; height: 20px;
+    margin-right: .35rem; color: var(--accent); flex: none;
+  }
+  .install-icon svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor;
+    stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .card p { margin: 0 0 .8rem; color: var(--muted); line-height: 1.45; font-size: .95rem; }
   .where { font-size: .9rem; }
-  .where span { color: var(--accent); font-weight: 600; }
-  .category { display: inline-block; margin-top: .8rem; font-size: .75rem; color: var(--muted);
+  .where span { color: var(--accent-text); font-weight: 600; }
+  .category { display: inline-flex; align-items: center; margin-top: .8rem; font-size: .75rem; color: var(--muted);
     padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--border); }
+
+  /* Vein glow: a fixed layer aligned exactly like the background layer (same inset, cover, center),
+     masked to the red lightning veins. Two soft light blobs drift inside it, so light appears
+     to travel along the veins only. Sits above the dark overlay and below the content. */
+  .vein-glow {
+    position: fixed; inset: -6%; z-index: -1; pointer-events: none; overflow: hidden;
+    opacity: .8; mix-blend-mode: screen;
+    -webkit-mask-image: url("images/veins-mask.png"); mask-image: url("images/veins-mask.png");
+    -webkit-mask-size: cover; mask-size: cover;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    animation: bg-drift 60s ease-in-out infinite alternate; /* follows the background drift so it stays aligned */
+  }
+  .vein-glow .blob { position: absolute; border-radius: 50%; will-change: transform; }
+  .vein-glow .b1 {
+    left: -20%; top: -30%; width: 75%; height: 120%;
+    background: radial-gradient(closest-side, rgba(255,59,59,.95), rgba(220,30,45,.55) 45%, rgba(177,18,38,0) 100%);
+    animation: vein-drift-1 24s ease-in-out infinite alternate;
+  }
+  .vein-glow .b2 {
+    left: 45%; top: -20%; width: 65%; height: 110%;
+    background: radial-gradient(closest-side, rgba(255,80,60,.85), rgba(177,18,38,.5) 45%, rgba(177,18,38,0) 100%);
+    animation: vein-drift-2 30s ease-in-out infinite alternate;
+  }
+  @keyframes vein-drift-1 {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(90%, 15%, 0); }
+  }
+  @keyframes vein-drift-2 {
+    from { transform: translate3d(0, 10%, 0); }
+    to   { transform: translate3d(-100%, -5%, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vein-glow { animation: none; display: none; }
+    .vein-glow .blob { animation: none; }
+  }
+
+  /* First card: ELCO Flange 5/16" Crete-Flex (same content as test-card.html, in the grid layout) */
+  .product-card { text-align: center; display: flex; flex-direction: column; }
+  .product-card .photo { aspect-ratio: auto; background: transparent; border-bottom: none; padding: 1.4rem 1.1rem .4rem; }
+  .product-card .photo img { width: 100%; height: auto; object-fit: contain; }
+  .product-card .card-body { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .product-card h2 { margin: .2rem 0 .9rem; font-size: 1.15rem; }
+  .product-card h2::after { content: ""; display: block; width: 40px; height: 2px; margin: .55rem auto 0; background: var(--red); border-radius: 2px; }
+  .product-card .pill-row { margin: 0 0 .9rem; }
+  .product-card .pill-row .category { margin-top: 0; }
+  .sizes { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
+  .chip {
+    font-size: .78rem; padding: .32rem .6rem; border-radius: 999px; color: var(--text);
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(177,18,38,0.8);
+  }
+  .swatches { display: flex; justify-content: center; gap: .9rem; margin-top: 1.1rem; }
+  .swatch { display: flex; flex-direction: column; align-items: center; gap: .35rem; font-size: .72rem; color: var(--muted); }
+  .dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.45);
+    box-shadow: 0 0 8px rgba(255,255,255,0.12); }
+  /* Blank placeholder slots: empty glass cards with a faint dashed outline and a subtle "+" */
+  .slot { min-height: 320px; display: grid; place-items: center; border-color: rgba(177,18,38,0.4);
+    box-shadow: 0 0 12px rgba(177,18,38,0.18), inset 0 0 0 1px rgba(255,255,255,0.02); }
+  .slot:hover { transform: none; box-shadow: 0 0 12px rgba(177,18,38,0.18), inset 0 0 0 1px rgba(255,255,255,0.02); }
+  .slot::before { content: ""; position: absolute; inset: 12px; border: 1px dashed rgba(245,241,230,0.12); border-radius: 12px; pointer-events: none; }
+  .slot::after { content: "+"; font-size: 1.8rem; font-weight: 300; line-height: 1; color: rgba(245,241,230,0.16); }
 </style>
 </head>
 <body>
+  <div class="vein-glow" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span></div>
   <header>
-    <h1>Door Depot Fasteners Catalog</h1>
+    <img class="logo" src="images/door-depot-logo.jpg" alt="Door Depot" />
+    <h1>Fasteners Catalog</h1>
   </header>
 
   <nav class="filters" aria-label="Filter by category">
@@ -85,17 +197,37 @@
   <main id="grid"></main>
 
 <script>
-  // Edit this list to add fasteners.
-  // category must be one of: "Door Hardware", "Window & Shutter Hardware", "Other"
-  // photo: optional image path/URL; leave "" for the placeholder.
+  // Catalog items. category must be one of: "Door Hardware", "Window & Shutter Hardware", "Other"
   const fasteners = [
-    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Door Hardware", photo: "" },
-    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Door Hardware", photo: "" },
-    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Window & Shutter Hardware", photo: "" },
-    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Window & Shutter Hardware", photo: "" },
-    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Other", photo: "" },
-    { name: "Fastener name", description: "Description goes here", whereUsed: "Where used goes here", category: "Other", photo: "" }
+    {
+      name: "ELCO Flange 5/16\" Crete-Flex",
+      category: "Window & Shutter Hardware",
+      photo: "images/elco-crete-flex.png",
+      install: "shutter",
+      sizes: ["1/4\" x 1-3/4\"", "1/4\" x 2-1/4\"", "1/4\" x 2-3/4\"", "1/4\" x 3-1/4\""],
+      colors: [
+        { name: "Ivory", hex: "#F2EBD9" },
+        { name: "Beige", hex: "#D8C3A0" },
+        { name: "Bronze", hex: "#6B4A2E" },
+        { name: "White", hex: "#FFFFFF" }
+      ]
+    }
   ];
+  // Blank placeholder slots shown after the items under "All" only.
+  const blankSlots = 3;
+
+
+  // Install-type icons (red line style). install: "door" | "window" | "shutter" | "garage" | "" (none)
+  const installIcons = {
+    door:    { label: "Door",        svg: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="1"/><path d="M5 21.5h14"/><circle cx="15.5" cy="12" r="1"/></svg>' },
+    window:  { label: "Window",      svg: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M12 3.5v17M3.5 12h17"/></svg>' },
+    shutter: { label: "Shutter",     svg: '<svg viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="19" rx="1"/><path d="M7.5 6.5h9M7.5 9.5h9M7.5 12.5h9M7.5 15.5h9M7.5 18.5h9"/></svg>' },
+    garage:  { label: "Garage door", svg: '<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="16" rx="1"/><path d="M2.5 8.5h19M2.5 12.5h19M2.5 16.5h19M11 18.5h2"/></svg>' }
+  };
+  function installIcon(install) {
+    const ic = installIcons[install];
+    return ic ? `<span class="install-icon" title="${ic.label}" aria-label="${ic.label}" role="img">${ic.svg}</span>` : "";
+  }
 
   const grid = document.getElementById("grid");
   const buttons = document.querySelectorAll(".filters button");
@@ -104,18 +236,26 @@
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  function render(filter) {
-    const items = filter === "All" ? fasteners : fasteners.filter(f => f.category === filter);
-    grid.innerHTML = items.map(f => `
-      <article class="card">
-        <div class="photo">${f.photo ? `<img src="${esc(f.photo)}" alt="${esc(f.name)}">` : "Photo placeholder"}</div>
+  function productCard(f) {
+    return `
+      <article class="card product-card" data-category="${esc(f.category)}">
+        <div class="photo"><img src="${esc(f.photo)}" alt="${esc(f.name)}" /></div>
         <div class="card-body">
           <h2>${esc(f.name)}</h2>
-          <p>${esc(f.description)}</p>
-          <div class="where"><span>Where used:</span> ${esc(f.whereUsed)}</div>
-          <div class="category">${esc(f.category)}</div>
+          <div class="pill-row"><div class="category">${installIcon(f.install)}${esc(f.category)}</div></div>
+          <div class="sizes">${f.sizes.map(z => `<span class="chip">${esc(z)}</span>`).join("")}</div>
+          <div class="swatches">${f.colors.map(c => `<div class="swatch" title="${esc(c.name)}"><span class="dot" style="background:${esc(c.hex)}"></span>${esc(c.name)}</div>`).join("")}</div>
         </div>
-      </article>`).join("");
+      </article>`;
+  }
+
+  function render(filter) {
+    const items = filter === "All" ? fasteners : fasteners.filter(f => f.category === filter);
+    let html = items.map(productCard).join("");
+    if (filter === "All") {
+      html += Array.from({ length: blankSlots }, () => '<div class="card slot" aria-hidden="true"></div>').join("");
+    }
+    grid.innerHTML = html;
   }
 
   buttons.forEach(btn => btn.addEventListener("click", () => {
