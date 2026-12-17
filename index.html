@@ -254,10 +254,8 @@
   .card-sku { margin: 0 0 .55rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #9CA3AF; text-align: center; }
 
   /* Catalog card sizes: length only, white, bold; tapped size gets soft red pill + underline */
-  .size-list li { cursor: pointer; border-radius: 6px; }
+  .size-list li { cursor: default; pointer-events: none; } /* catalog card sizes are static */
   .size-list li .len { color: #F5F1E6; font-weight: 700; }
-  .size-list li.on { display: inline-block; padding: 0 .55rem; background: rgba(177,18,38,.22); box-shadow: inset 0 0 0 1px rgba(229,72,77,.55); }
-  .size-list li.on .len { text-decoration: underline; text-underline-offset: 3px; }
 
   .order-btn { margin-top: 1.1rem; width: 100%; max-width: 220px; padding: .7rem 1.2rem; font-size: .98rem; color: #fff;
     background: linear-gradient(180deg, #C4162C, #9A0F20); border: 1px solid rgba(229,72,77,.9);
@@ -301,7 +299,6 @@
   .panel .swatch { cursor: pointer; }
   .panel .swatch.sel .dot { box-shadow: 0 0 0 2px #0e0e0e, 0 0 0 4px #E5484D; }
   .panel .swatch.sel { color: var(--text); }
-  .sel-color { float: right; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text); font-size: .78rem; }
   .inline-swatch { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(245,241,230,.7);
     vertical-align: -2px; margin-right: 5px; box-shadow: 0 0 3px rgba(255,255,255,.15); }
 
@@ -343,11 +340,28 @@
     background: linear-gradient(180deg, #C4162C, #9A0F20); border: 1px solid rgba(229,72,77,.9); box-shadow: 0 0 16px rgba(177,18,38,.45); }
   .send-btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .panel, .backdrop { transition: none; } }
+
+  /* Snappy taps on iOS: no double-tap-to-zoom, no tap highlight, no accidental text selection on controls */
+  html { touch-action: manipulation; }
+  *, *::before, *::after { touch-action: manipulation; } /* every element: no double-tap zoom anywhere (pan + pinch still work) */
+  button, .filters button, .pick li, .size-list li, .swatch, .panel .swatch, a.btn, [role="button"] {
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+  }
+  .qty-stepper .step-btn { touch-action: manipulation; transition: none; }
+  .qty-stepper .step-btn:active { background: rgba(177,18,38,.55); border-color: #E5484D; }
+  .qty-field .n { font-size: 20px; } /* >= 16px so iOS never auto-zooms when the number is tapped */
+
+  /* Cart toggle: sits in the header and scrolls away when order mode is OFF; floats (fixed) only when order mode is ON */
+  header { position: relative; }
+  .make-order { position: absolute; }
+  body.order-mode .make-order { position: fixed; }
 </style>
 </head>
 <body>
   <div class="vein-glow" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span></div>
   <header>
+  <button class="make-order" id="make-order" type="button" aria-pressed="false" aria-label="Make Order" title="Make Order"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg></button>
     <img class="logo" src="images/door-depot-logo.jpg" alt="Door Depot" />
     <h1>Fasteners Catalog</h1>
   </header>
@@ -361,7 +375,6 @@
   <main id="grid"></main>
 
 
-  <button class="make-order" id="make-order" type="button" aria-pressed="false" aria-label="Make Order" title="Make Order"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg></button>
   <button class="float-cart" id="float-cart" type="button" aria-label="Cart, 0 pieces"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg><span class="fc-count">0 <span class="pcs">PCS</span></span></button>
 
   <div class="backdrop" id="backdrop" aria-hidden="true"></div>
@@ -375,7 +388,7 @@
     </div>
     <div class="label">Size</div>
     <ul class="pick" id="panel-sizes"></ul>
-    <div class="label">Color <span class="opt">(optional)</span><span class="sel-color" id="sel-color"></span></div>
+    <div class="label">Color <span class="opt">(optional)</span></div>
     <div class="swatches" id="panel-colors"></div>
     <div class="label qty-label" style="margin-bottom:8px">Quantity</div>
     <div class="qty-picker">
@@ -488,7 +501,7 @@
           <h2>${esc(f.name)}</h2>
           <div class="card-sku"><span class="card-sku-v">SKU: ${esc(sk.sku)}</span>${sk.example ? ' · example data' : ''}</div>
           <div class="pill-row"><div class="category">${installIcon(f.install)}${esc(f.category)}</div></div>
-          <ul class="sizes size-list">${f.sizes.map(z => { const L = sizeLength(z); return `<li class="${L === sel && cardSel[i] ? 'on' : ''}" data-size="${esc(L)}"><span class="len">${esc(L)}</span></li>`; }).join('')}</ul>
+          <ul class="sizes size-list">${f.sizes.map(z => { const L = sizeLength(z); return `<li><span class="len">${esc(L)}</span></li>`; }).join('')}</ul>
           <div class="swatches">${f.colors.map(c => `<div class="swatch" title="${esc(c.name)}"><span class="dot" style="background:${esc(c.hex)}"></span>${esc(c.name)}</div>`).join('')}</div>
           <button class="btn order-btn" type="button" data-order="${i}">Order</button>
         </div>
@@ -509,16 +522,6 @@
   grid.addEventListener('click', (e) => {
     const orderBtn = e.target.closest('.order-btn');
     if (orderBtn) { openOrder(Number(orderBtn.dataset.order)); return; }
-    const li = e.target.closest('.size-list li');
-    if (li) {
-      const card = li.closest('.product-card');
-      const i = Number(card.dataset.index);
-      cardSel[i] = { size: li.dataset.size };
-      const f = fasteners[i];
-      card.querySelectorAll('.size-list li').forEach(x => x.classList.toggle('on', x === li));
-      const sk = skuFor(f, li.dataset.size);
-      card.querySelector('.card-sku-v').textContent = 'SKU: ' + sk.sku;
-    }
   });
 
   // "Make Order" toggle: shows/hides Order buttons and the floating cart pill.
@@ -554,7 +557,25 @@
   const QTY_DEFAULT = 500, QTY_MIN = 1;
   function getQty() { const v = parseInt(qtyInput.value, 10); return Number.isFinite(v) && v >= QTY_MIN ? v : QTY_MIN; }
   function setQty(v) { qtyInput.value = Math.max(QTY_MIN, Math.floor(v) || QTY_MIN); }
-  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => setQty(getQty() + Number(b.dataset.step))));
+  // Respond on pointerdown (instant, no waiting for click / double-tap detection). The click that follows
+  // a pointer press is ignored so a tap never counts twice; keyboard activation (Enter/Space) fires click
+  // with detail 0 and is handled there.
+  document.querySelectorAll('[data-step]').forEach(b => {
+    let handledByPointer = false;
+    const step = () => setQty(getQty() + Number(b.dataset.step));
+    b.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault(); // no focus shift, no text selection, no synthesized mouse events
+      handledByPointer = true;
+      step();
+    });
+    b.addEventListener('click', e => {
+      if (handledByPointer && e.detail !== 0) { handledByPointer = false; return; }
+      handledByPointer = false;
+      step();
+    });
+    b.addEventListener('pointercancel', () => { handledByPointer = false; });
+  });
   qtyInput.addEventListener('blur', () => setQty(getQty()));
   qtyInput.addEventListener('keydown', e => { if (e.key === 'Enter') { setQty(getQty()); qtyInput.blur(); } });
 
@@ -572,10 +593,6 @@
       return '<li class="' + (L === op.size ? 'on' : '') + '" data-size="' + esc(L) + '"><span class="len">' + esc(L) + '</span><span class="check"></span></li>'; }).join('');
     document.getElementById('panel-colors').innerHTML = f.colors.map(c =>
       '<div class="swatch' + (c.name === op.color ? ' sel' : '') + '" title="' + esc(c.name) + '" data-color="' + esc(c.name) + '"><span class="dot" style="background:' + esc(c.hex) + '"></span>' + esc(c.name) + '</div>').join('');
-    const sel = f.colors.find(c => c.name === op.color);
-    const sc = document.getElementById('sel-color');
-    sc.innerHTML = sel ? inlineSwatchHex(sel.hex) + esc(sel.name) : '';
-    sc.style.display = sel ? '' : 'none';
   }
 
   function openOrder(i) {
